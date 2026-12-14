@@ -1,0 +1,65 @@
+{
+  "name": "wealthfolio-obligacje-polske-addon",
+  "version": "1.0.12",
+  "description": "Track Polish treasury bonds (retail EDO/COI/ROS/ROD/TOS/ROR/DOR/OTS and wholesale IZ) in Wealthfolio: rates, accrued interest, inflation indexation, valuation and a calculator.",
+  "type": "module",
+  "main": "dist/addon.js",
+  "keywords": [
+    "wealthfolio",
+    "addon"
+  ],
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch",
+    "dev:server": "wealthfolio-addon dev",
+    "clean": "rm -rf dist",
+    "package": "mkdir -p dist assets && find dist -name \"*.map\" -delete && zip -r dist/$npm_package_name-$npm_package_version.zip manifest.json dist/ assets/ README.md -x \"*.map\"",
+    "bundle": "npm run clean && npm run build && npm run package",
+    "test": "node scripts/test.mjs",
+    "data": "node scripts/build-data.mjs",
+    "lint": "tsc --noEmit",
+    "type-check": "tsc --noEmit",
+    "sync-feed": "node scripts/sync-feed.mjs",
+    "prebuild": "node scripts/sync-feed.mjs"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.90.0",
+    "@wealthfolio/addon-sdk": "^3.13.1",
+    "@wealthfolio/ui": "^3.13.1",
+    "date-fns": "^4.1.0",
+    "lucide-react": "^1.70.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "recharts": "^3.7.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.13",
+    "@tanstack/react-query": "^5.90.20",
+    "@types/node": "^20.0.0",
+    "@types/react": "^19.2.13",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.0.2",
+    "@wealthfolio/addon-dev-tools": "^3.13.1",
+    "@wealthfolio/addon-sdk": "^3.13.1",
+    "@wealthfolio/ui": "^3.13.1",
+    "date-fns": "^4.1.0",
+    "lucide-react": "^1.70.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "recharts": "^3.7.0",
+    "tailwindcss": "^4.1.13",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.5",
+    "xlsx": "^0.18.5"
+  },
+  "author": "Szymon Kaczmarek",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xEska1337/Polish-treasury-bonds-tracking-addon.git"
+  },
+  "homepage": "https://github.com/xEska1337/Polish-treasury-bonds-tracking-addon",
+  "bugs": {
+    "url": "https://github.com/xEska1337/Polish-treasury-bonds-tracking-addon/issues"
+  }
+}

@@ -1,0 +1,61 @@
+name: Refresh MF data and build addon
+
+on:
+  schedule:
+    # Ministry of Finance publishes the new monthly offer near the start of the
+    # month; run on the 2nd at 04:23 UTC.
+    - cron: '23 4 2 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Refresh the MF series archive
+        run: npm run data
+
+      - name: Test
+        run: npm test
+
+      - name: Commit refreshed archive
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add src/lib/data/retail-series.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(data): refresh the MF series archive"
+            git push
+          else
+            echo "Archive unchanged; nothing to commit."
+          fi
+
+      - name: Build addon package
+        run: npm run bundle
+
+      - name: Release tag
+        id: meta
+        run: echo "tag=data-$(date -u +%Y.%m.%d)" >> "$GITHUB_OUTPUT"
+
+      - name: Publish release with the addon ZIP
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: Data refresh ${{ steps.meta.outputs.tag }}
+          body: |
+            Automatically refreshed Ministry of Finance series archive and a rebuilt addon package.
+            Install `wealthfolio-obligacje-polske-addon-*.zip` from this release.
+          files: dist/*.zip
+          make_latest: true

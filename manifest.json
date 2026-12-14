@@ -1,0 +1,91 @@
+{
+  "id": "obligacje-polske",
+  "name": "Polish Treasury Bonds",
+  "version": "1.0.12",
+  "description": "Track Polish treasury bonds: retail (EDO, COI, ROS, ROD, TOS, ROR, DOR, OTS) and wholesale inflation-indexed IZ. Current interest rates, accrued interest, indexation, portfolio valuation and a calculator.",
+  "author": "Szymon Kaczmarek",
+  "main": "dist/addon.js",
+  "sdkVersion": "3.13.1",
+  "minWealthfolioVersion": "3.13.0",
+  "enabled": true,
+  "contributes": {
+    "routes": [
+      {
+        "id": "obligacje-polske"
+      }
+    ],
+    "links": {
+      "sidebar": [
+        {
+          "id": "obligacje-polske",
+          "route": "obligacje-polske",
+          "label": "Treasury Bonds",
+          "icon": "bank",
+          "order": 110
+        }
+      ]
+    }
+  },
+  "permissions": [
+    {
+      "category": "accounts",
+      "functions": [
+        "getAll"
+      ],
+      "purpose": "Read accounts to find bond positions"
+    },
+    {
+      "category": "portfolio",
+      "functions": [
+        "getHoldings",
+        "update"
+      ],
+      "purpose": "Read bond positions and recalculate the portfolio after writing valuations"
+    },
+    {
+      "category": "quotes",
+      "functions": [
+        "update"
+      ],
+      "purpose": "Write the computed bond value as a manual quote"
+    },
+    {
+      "category": "network",
+      "functions": [
+        "request"
+      ],
+      "purpose": "Fetch the current bond offer, IZ indexation factors and Catalyst quotes"
+    }
+  ],
+  "network": {
+    "allowedHosts": [
+      "www.obligacjeskarbowe.pl",
+      "www.gov.pl",
+      "gpwcatalyst.pl",
+      "raw.githubusercontent.com"
+    ]
+  },
+  "hostDependencies": {
+    "@tanstack/react-query": "^5.90.0",
+    "@wealthfolio/addon-sdk": "^3.13.1",
+    "@wealthfolio/ui": "^3.13.1",
+    "date-fns": "^4.1.0",
+    "lucide-react": "^1.70.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "recharts": "^3.7.0"
+  },
+  "keywords": [
+    "wealthfolio",
+    "addon",
+    "bonds",
+    "poland",
+    "edo",
+    "coi",
+    "iz",
+    "treasury"
+  ],
+  "license": "Apache-2.0",
+  "repository": "https://github.com/xEska1337/Polish-treasury-bonds-tracking-addon",
+  "homepage": "https://github.com/xEska1337/Polish-treasury-bonds-tracking-addon"
+}
