@@ -1,0 +1,102 @@
+name: Release addon with refreshed data
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Refresh the MF series archive
+        run: npm run data
+
+      - name: Test
+        run: npm test
+
+      - name: Commit refreshed archive
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add src/lib/data/retail-series.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(data): refresh the MF series archive"
+            git pull --rebase --autostash origin "$(git branch --show-current)"
+            git push
+          else
+            echo "Archive unchanged; nothing to commit."
+          fi
+
+      - name: Build addon package
+        run: npm run bundle
+
+      - name: Read release version and changelog
+        id: meta
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
+          const version = pkg.version;
+
+          if (!version) throw new Error('package.json has no version.');
+          if (manifest.version !== version) {
+            throw new Error(
+              `Version mismatch: package.json has ${version} but manifest.json has ${manifest.version}.`,
+            );
+          }
+
+          const changelog = fs.readFileSync('CHANGELOG.md', 'utf8');
+          const lines = changelog.split(/\r?\n/);
+          const heading = new RegExp(`^##\\s+v?${version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\s|$)`);
+          const start = lines.findIndex((line) => heading.test(line));
+
+          if (start === -1) {
+            throw new Error(`CHANGELOG.md has no section for version ${version}.`);
+          }
+
+          const end = lines.findIndex((line, index) => index > start && /^##\s/.test(line));
+          const notes = lines
+            .slice(start + 1, end === -1 ? undefined : end)
+            .join('\n')
+            .trim();
+
+          if (!notes) {
+            throw new Error(`CHANGELOG.md section for version ${version} is empty.`);
+          }
+
+          fs.appendFileSync(
+            process.env.GITHUB_OUTPUT,
+            `version=${version}\ntag=v${version}\nchangelog<<CHANGELOG_EOF\n${notes}\nCHANGELOG_EOF\n`,
+          );
+          NODE
+
+      - name: Publish release with the addon ZIP
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: ${{ steps.meta.outputs.tag }}
+          body: |
+            **Version:** ${{ steps.meta.outputs.version }}
+
+            ${{ steps.meta.outputs.changelog }}
+
+            ---
+            Automatically refreshed Ministry of Finance series archive and a rebuilt addon package.
+            Install `wealthfolio-obligacje-polske-addon-*.zip` from this release.
+          files: dist/*.zip
+          make_latest: true
