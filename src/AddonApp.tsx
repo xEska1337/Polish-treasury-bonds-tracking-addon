@@ -60,6 +60,7 @@ export function AddonApp({ ctx }: { ctx: AddonContext }) {
   const [feedError, setFeedError] = useState<string | null>(null);
   const [lastQuotePushAt, setLastQuotePushAt] = useState<string | null>(null);
   const pushingQuotesRef = useRef(false);
+  const autoBackfillStartedRef = useRef(false);
   const historyMarkersRef = useRef<Record<string, string>>({});
   const [positions, setPositions] = useState<BondPosition[]>([]);
   const [scanErrors, setScanErrors] = useState<string[]>([]);
@@ -160,17 +161,14 @@ export function AddonApp({ ctx }: { ctx: AddonContext }) {
       const feedResult = results[3];
       if (feedResult.status === 'fulfilled' && feedResult.value && feedUrl) {
         const archive = feedResult.value;
-        const delta: FeedCache['series'] = {};
-        for (const [code, record] of Object.entries(archive.series)) {
-          if (!(code in CATALOG.series)) delta[code] = record;
-        }
+        const series: FeedCache['series'] = { ...archive.series };
         const cache: FeedCache = {
           url: feedUrl,
           fetchedAt: new Date().toISOString(),
           generatedAt: archive.generatedAt,
-          series: delta,
+          series,
         };
-        setRemoteArchive(delta, archive.generatedAt);
+        setRemoteArchive(series, archive.generatedAt);
         setFeed(cache);
         setFeedError(null);
         void saveJson(storage, STORAGE_KEYS.feed, cache);
@@ -420,6 +418,38 @@ export function AddonApp({ ctx }: { ctx: AddonContext }) {
   );
 
   useEffect(() => {
+    if (!settings.autoBackfillHistory) autoBackfillStartedRef.current = false;
+  }, [settings.autoBackfillHistory]);
+
+  useEffect(() => {
+    if (booting || !settings.autoBackfillHistory || isDemo || !positions.length) return;
+    if (autoBackfillStartedRef.current) return;
+    autoBackfillStartedRef.current = true;
+    let cancelled = false;
+    void backfillHistory()
+      .then((result) => {
+        if (cancelled) return;
+        if (result.errors.length) {
+          ctx.api.logger.warn(`Automatic history backfill: ${result.errors.join('; ')}`);
+        } else {
+          ctx.api.logger.info(
+            `Automatic history backfill: ${result.written} written, ${result.skipped} skipped.`,
+          );
+        }
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          ctx.api.logger.warn(
+            `Automatic history backfill: ${error instanceof Error ? error.message : String(error)}`,
+          );
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [booting, settings.autoBackfillHistory, isDemo, positions, backfillHistory, ctx]);
+
+  useEffect(() => {
     if (booting || !settings.autoPushQuotes || isDemo || !valuations.length) return;
     if (
       lastQuotePushAt &&
@@ -451,7 +481,13 @@ export function AddonApp({ ctx }: { ctx: AddonContext }) {
     catalystAt,
     izPriceSources,
     feedUrl: effectiveFeedUrl(settings.dataFeedUrl),
-    feed: feed ? { fetchedAt: feed.fetchedAt, generatedAt: feed.generatedAt, added: Object.keys(feed.series).length } : null,
+    feed: feed
+      ? {
+          fetchedAt: feed.fetchedAt,
+          generatedAt: feed.generatedAt,
+          added: Object.keys(feed.series).filter((code) => !(code in CATALOG.series)).length,
+        }
+      : null,
     feedError,
     positions,
     valuations,

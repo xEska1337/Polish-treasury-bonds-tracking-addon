@@ -317,6 +317,15 @@ export function PortfolioPage({ data }: { data: AddonData }) {
                 'Automatic updates are off — use the button, or enable them in Data → Wealthfolio integration.',
               )}
         </p>
+        <p className="wbo-muted">
+          {settings.autoBackfillHistory
+            ? tr(
+                'Automatic history backfill is on: missing days are written when you open the addon.',
+              )
+            : tr(
+                'Automatic history backfill is off — use the button, or enable it in Data → Wealthfolio integration.',
+              )}
+        </p>
         {data.lastQuotePushAt ? (
           <p className="wbo-muted">
             {tr('Last written {{date}} at {{time}} UTC.', {

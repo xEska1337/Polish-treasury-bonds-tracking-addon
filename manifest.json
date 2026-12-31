@@ -1,7 +1,7 @@
 {
   "id": "obligacje-polske",
   "name": "Polish Treasury Bonds",
-  "version": "1.0.12",
+  "version": "1.0.13",
   "description": "Track Polish treasury bonds: retail (EDO, COI, ROS, ROD, TOS, ROR, DOR, OTS) and wholesale inflation-indexed IZ. Current interest rates, accrued interest, indexation, portfolio valuation and a calculator.",
   "author": "Szymon Kaczmarek",
   "main": "dist/addon.js",
@@ -45,9 +45,10 @@
     {
       "category": "quotes",
       "functions": [
-        "update"
+        "update",
+        "getHistory"
       ],
-      "purpose": "Write the computed bond value as a manual quote"
+      "purpose": "Read existing quotes to skip populated days and write the computed bond value as a manual quote"
     },
     {
       "category": "network",

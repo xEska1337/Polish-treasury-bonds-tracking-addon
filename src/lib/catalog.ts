@@ -28,7 +28,7 @@ export function effectiveGeneratedAt(): string {
 }
 
 export function effectiveSeriesCount(): number {
-  return Object.keys(CATALOG.series).length + Object.keys(remoteSeries).length;
+  return new Set([...Object.keys(CATALOG.series), ...Object.keys(remoteSeries)]).size;
 }
 
 export function baseRecord(code: string): SeriesRecord | null {

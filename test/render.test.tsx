@@ -98,6 +98,7 @@ render('PortfolioPage', <PortfolioPage data={data} />, [
   'Write valuations to Wealthfolio',
   'Automatic updates are off',
   'Backfill daily valuation history',
+  'Automatic history backfill is off',
   'Wealthfolio builds the price chart from quotes',
 ]);
 
@@ -105,7 +106,7 @@ render('AddonApp shell', <AddonApp ctx={ctx} />, [
   'Polish Treasury Bonds',
   'Szymon Kaczmarek',
   'GitHub repository',
-  'Version 1.0.12',
+  'Version 1.0.13',
 ]);
 
 
@@ -267,8 +268,9 @@ render('DataPage', <DataPage data={data} />, [
   'IZ0831',
   'Szymon Kaczmarek',
   'GitHub repository',
-  'Version 1.0.12',
+  'Version 1.0.13',
   'Update Wealthfolio automatically while the addon is open',
+  'Backfill daily valuation history automatically when the addon opens',
 ]);
 
 render(
@@ -292,6 +294,7 @@ render(
     'Repozytorium GitHub',
     'Autor: Szymon Kaczmarek',
     'Aktualizuj Wealthfolio automatycznie, gdy addon jest otwarty',
+    'Automatycznie uzupełniaj dzienną historię wycen przy otwarciu addonu',
   ],
 );
 

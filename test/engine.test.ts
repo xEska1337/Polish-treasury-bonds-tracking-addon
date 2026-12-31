@@ -10,6 +10,7 @@ import {
   latestSeriesCode,
   setRemoteArchive,
   effectiveGeneratedAt,
+  effectiveSeriesCount,
   allSeriesCodes,
 } from '../src/lib/catalog';
 import { parseArchiveFeed } from '../src/lib/feed';
@@ -237,15 +238,26 @@ check('offer overrides series rate', liveMerged.r[0], 0.05);
 assert('value path points', valuePath('EDO1236', EDO1236, 'EDO', '2026-12-01', '2026-12-01', '2036-12-01', settings, null, 24).length === 25);
 
 
-// 20. Online series-archive feed merges new series over the bundled archive.
+// 20. Online series-archive feed merges new series and refreshes bundled series.
+const bundledCount = effectiveSeriesCount();
 setRemoteArchive(
-  { EDO9939: { t: 'EDO', r: [0.055], m: 0.02, s: '2029-09-01', e: '2029-09-30' } },
+  {
+    EDO9939: { t: 'EDO', r: [0.055], m: 0.02, s: '2029-09-01', e: '2029-09-30' },
+    EDO1236: { ...EDO1236, r: [0.077] },
+  },
   '2029-09-15T00:00:00.000Z',
 );
 const remote = resolveRecord('EDO9939', {})!;
 check('feed series rate', remote.r[0], 0.055);
 assert('feed series in list', allSeriesCodes(null, 'EDO').includes('EDO9939'));
 assert('feed generation date', effectiveGeneratedAt() === '2029-09-15T00:00:00.000Z');
+const refreshedBundled = resolveRecord('EDO1236', {})!;
+check('feed overrides bundled series rate', refreshedBundled.r[0], 0.077);
+assert(
+  'feed does not double count bundled series',
+  effectiveSeriesCount() === bundledCount + 1,
+  String(effectiveSeriesCount()),
+);
 const parsedFeed = parseArchiveFeed(
   JSON.stringify({
     meta: { generatedAt: '2029-09-15T00:00:00.000Z' },

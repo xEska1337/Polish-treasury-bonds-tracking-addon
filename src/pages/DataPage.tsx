@@ -381,6 +381,16 @@ export function DataPage({ data }: { data: AddonData }) {
               'At most once every 12 hours. Wealthfolio does not run add-ons in the background, so this only happens when you open the addon; otherwise use the button on the Portfolio tab.',
             )}
           </p>
+          <Toggle
+            checked={settings.autoBackfillHistory}
+            onChange={(value) => updateSettings({ autoBackfillHistory: value })}
+            label={tr('Backfill daily valuation history automatically when the addon opens')}
+          />
+          <p className="wbo-muted">
+            {tr(
+              'Missing days are added when you open the addon; existing days are always skipped. Works only while the addon is open.',
+            )}
+          </p>
           {data.lastQuotePushAt ? (
             <p className="wbo-muted">
               {tr('Last written {{date}} at {{time}} UTC.', {

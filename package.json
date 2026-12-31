@@ -1,6 +1,6 @@
 {
   "name": "wealthfolio-obligacje-polske-addon",
-  "version": "1.0.12",
+  "version": "1.0.13",
   "description": "Track Polish treasury bonds (retail EDO/COI/ROS/ROD/TOS/ROR/DOR/OTS and wholesale IZ) in Wealthfolio: rates, accrued interest, inflation indexation, valuation and a calculator.",
   "type": "module",
   "main": "dist/addon.js",

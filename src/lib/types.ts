@@ -55,6 +55,7 @@ export interface BondSettings {
   nbp: number;
   catalystPrices: boolean;
   autoPushQuotes: boolean;
+  autoBackfillHistory: boolean;
   netTax: boolean;
   izPrices: Record<string, number | null>;
   dataFeedUrl?: string;
@@ -68,6 +69,7 @@ export const DEFAULT_SETTINGS: BondSettings = {
   nbp: 0.0375,
   catalystPrices: true,
   autoPushQuotes: false,
+  autoBackfillHistory: false,
   netTax: false,
   izPrices: {},
   demoMode: false,

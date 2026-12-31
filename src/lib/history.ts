@@ -28,6 +28,22 @@ function daysBetween(startIso: string, endIso: string): number {
   return Math.max(0, Math.round((end - start) / 86_400_000));
 }
 
+function quoteDate(quote: Quote): string | null {
+  const match = typeof quote.timestamp === 'string' ? quote.timestamp.match(/^(\d{4}-\d{2}-\d{2})/) : null;
+  return match ? match[1] : null;
+}
+
+async function existingQuoteDates(api: HostAPI, assetId: string): Promise<Set<string>> {
+  const history = await api.quotes.getHistory(assetId);
+  const dates = new Set<string>();
+  if (!Array.isArray(history)) return dates;
+  for (const quote of history) {
+    const date = quoteDate(quote);
+    if (date) dates.add(date);
+  }
+  return dates;
+}
+
 export async function writeDailyHistory(
   api: HostAPI,
   jobs: HistoryJob[],
@@ -47,10 +63,26 @@ export async function writeDailyHistory(
       dates.push(addDaysIso(job.startDate, offset));
     }
 
+    let existing: Set<string>;
+    try {
+      existing = await existingQuoteDates(api, job.assetId);
+    } catch (error) {
+      result.errors.push(
+        `${job.symbol}: ${
+          error instanceof Error ? error.message : String(error)
+        } (could not read existing quotes)`,
+      );
+      continue;
+    }
+
     for (let i = 0; i < dates.length; i += CONCURRENCY) {
       const batch = dates.slice(i, i + CONCURRENCY);
       await Promise.all(
         batch.map(async (iso) => {
+          if (existing.has(iso)) {
+            result.skipped++;
+            return;
+          }
           const value = job.valueAt(iso);
           if (value == null || !Number.isFinite(value) || value <= 0) {
             result.skipped++;
@@ -89,7 +121,7 @@ export async function writeDailyHistory(
     }
   }
 
-  if (recalculate && (result.written > 0 || result.skipped > 0)) {
+  if (recalculate && result.written > 0) {
     try {
       await api.portfolio.update();
     } catch (error) {

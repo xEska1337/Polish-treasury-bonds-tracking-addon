@@ -48,7 +48,8 @@ The engine reproduces the rules from the issue letters and MF regulations:
 
 - **Retail series archive** — the MF file “Dane dotyczące obligacji detalicznych”
   (`gov.pl/web/finanse/obligacje-detaliczne1`), downloaded and parsed **at build time** by
-  `scripts/build-data.mjs` (SheetJS) into `src/lib/data/retail-series.json`.
+  `scripts/build-data.mjs` (SheetJS) into `src/lib/data/retail-series.json`. The optional online
+  feed refreshes rates and margins for bundled series as well as adding newly issued series.
 - **Current offer** — product pages on `obligacjeskarbowe.pl`, fetched through Wealthfolio's
   brokered network API, so new series and rates appear without rebuilding.
 - **IZ indexation** — daily “Współczynniki indeksacji” table on
@@ -63,7 +64,10 @@ today. Bond interest accrues every day, so the addon can also write a **daily qu
 
 - **Portfolio → Backfill daily valuation history** writes one `MANUAL` quote per day, from each lot's
   purchase date to today, using the engine's dirty value for that day.
-- Existing days are read first and skipped, so it is safe to run again; only missing days are added.
+- Existing days are read first and skipped, so manual prices and previous quotes are preserved and it
+  is safe to run again; only missing days are added.
+- **Data → Wealthfolio integration → Backfill daily valuation history automatically when the addon
+  opens** (opt-in) runs the same backfill whenever you open the addon, still skipping existing days.
 - Up to 2000 points per bond; for longer holdings older points are sampled (one every *n* days).
 
 ## Does Wealthfolio update automatically?
